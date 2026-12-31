@@ -2,60 +2,99 @@
 #include <stdlib.h>
 #include <limits.h>
 
-/* 链表。在此实现接口，可添加 static 辅助函数。-2 表示尚未完成。 */
-
-/* 01 封面选章，建立双向循环链表 */
+/* 01 封面选章：在 menu 自带 nodes 中建立按 order 排列的双向循环链表。 */
 int init_cover(ChapterMenu *menu, const int order[], int n) {
-    return -2;
+    if (menu == NULL || n < 0 || n > CHAPTERS || (n > 0 && order == NULL)) {
+        return -1;
+    }
+    for (int i = 0; i < CHAPTERS; ++i) {
+        menu->nodes[i].id = i;
+        menu->nodes[i].prev = NULL;
+        menu->nodes[i].next = NULL;
+    }
+    menu->current = NULL;
+    if (n == 0) {
+        return -1;
+    }
+    for (int i = 0; i < n; ++i) {
+        Chapter *node = &menu->nodes[order[i]];
+        node->id = order[i];
+        node->prev = &menu->nodes[order[(i + n - 1) % n]];
+        node->next = &menu->nodes[order[(i + 1) % n]];
+    }
+    menu->current = &menu->nodes[order[0]];
+    return menu->current->id;
 }
 
-/* 01 封面选章，响应左右方向键 */
+/* 01 封面选章：沿双向循环链表移动一步，只改变 current。 */
 int move_cover(ChapterMenu *menu, RingOp direction) {
-    return -2;
+    if (menu == NULL || menu->current == NULL) {
+        return -1;
+    }
+    menu->current = (direction == LEFT) ? menu->current->prev : menu->current->next;
+    return menu->current->id;
 }
 
-/* 02 初得宝物。带头结点的单链表，先查找，再决定合并还是尾插。 */
+/* 02 初得宝物：已有编号合并数量（先检查溢出），新编号尾插。 */
 int bag_add(BagNode *head, int itemId, int quantity) {
-    if (head ==NULL || itemId < 0 || quantity <= 0) {
+    if (head == NULL || itemId < 0 || quantity <= 0) {
         return 0;
     }
-    
-    BagNode *current = head;
-    while (current->next != NULL) {
-        current = current->next;  // cureent此时只想第一个元素
-        if (current->itemId == itemId) {
-            current->quantity += quantity;
+    BagNode *tail = head;
+    for (BagNode *cur = head->next; cur != NULL; cur = cur->next) {
+        if (cur->itemId == itemId) {
+            if (cur->quantity > INT_MAX - quantity) {
+                return 0;
+            }
+            cur->quantity += quantity;
             return 1;
         }
-    } 
-    
-    // 这个物品第一次插入链表
-    BagNode * newNode = malloc(sizeof(BagNode));
-    if (newNode == NULL) {
+        tail = cur;
+    }
+    BagNode *node = malloc(sizeof *node);
+    if (node == NULL) {
         return 0;
     }
-    
-    newNode->itemId = itemId;
-    newNode->quantity = quantity;
-    newNode->next =  NULL;
-    
-    current->next = newNode;    
-    
+    node->itemId = itemId;
+    node->quantity = quantity;
+    node->next = NULL;
+    tail->next = node;
     return 1;
 }
 
-/* 03 行囊用药。消耗指定数量，用完时删除并释放结点。 */
+/* 03 行囊用药：足量扣除，恰好用完则摘链并释放。 */
 int bag_consume(BagNode *head, int itemId, int quantity) {
-    return -2;
+    if (head == NULL || itemId < 0 || quantity <= 0) {
+        return 0;
+    }
+    BagNode *prev = head;
+    BagNode *cur = head->next;
+    while (cur != NULL && cur->itemId != itemId) {
+        prev = cur;
+        cur = cur->next;
+    }
+    if (cur == NULL || cur->quantity < quantity) {
+        return 0;
+    }
+    cur->quantity -= quantity;
+    if (cur->quantity == 0) {
+        prev->next = cur->next;
+        free(cur);
+    }
+    return 1;
 }
 
-/* 10 保存游戏进度。复制人物状态和整条行囊链表，失败时保留原存档。 */
+/* 10 保存游戏进度（本次作业未要求，保留原占位）。 */
 int save_game(SaveSlot *slot, const GameState *current) {
-    /* TODO 在这里实现独立存档。 */
+    (void)slot;
+    (void)current;
     return -2;
 }
 
-/* 14 并肩作战 */
+/* 14 并肩作战（本次作业未要求，保留原占位）。 */
 int merge_cues(Cue pool[], int action, int sound) {
+    (void)pool;
+    (void)action;
+    (void)sound;
     return -2;
 }

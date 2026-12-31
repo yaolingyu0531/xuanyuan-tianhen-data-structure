@@ -1,28 +1,44 @@
 #include "tree.h"
 
-/* 04 昆仑镜 · 镜纹解封。可在这里添加 static 辅助函数。 */
-bool is_symmetric(TreeNode *root) {
-    return false;  /* TODO 判断结构与符文值是否同时对称 */
+/* 04 镜纹解封：判断两棵子树是否互为镜像（结构和 value 都要相同）。 */
+static bool mirror_equal(const TreeNode *a, const TreeNode *b) {
+    if (a == NULL && b == NULL) {
+        return true;
+    }
+    if (a == NULL || b == NULL || a->value != b->value) {
+        return false;
+    }
+    return mirror_equal(a->left, b->right) && mirror_equal(a->right, b->left);
 }
 
-/* 17 神农鼎 · 照方炼药。内部数据结构与算法由你设计。 */
+bool is_symmetric(TreeNode *root) {
+    if (root == NULL) {
+        return true;
+    }
+    return mirror_equal(root->left, root->right);
+}
+
+/* 17 神农鼎 · 照方炼药（本次作业未要求，保留原占位）。 */
 int make_plan(const Recipe recipes[], int recipe_count,
               const Item inventory[], int item_count,
               int target, int quantity, CraftPlan *plan) {
-    /* TODO 仅拟定计划，不改动行囊。 */
+    (void)recipes; (void)recipe_count; (void)inventory; (void)item_count;
+    (void)target; (void)quantity; (void)plan;
     return -2;
 }
 
-/* 17 · 批量炼制（必做） */
 int max_batch(const Recipe recipes[], int recipe_count,
-              const Item inventory[], int item_count, int target, int limit) {
-    /* TODO 返回库存允许的最大份数，不超过 limit。 */
+              const Item inventory[], int item_count,
+              int target, int limit) {
+    (void)recipes; (void)recipe_count; (void)inventory; (void)item_count;
+    (void)target; (void)limit;
     return -2;
 }
 
-/* 17 · 自动配药（选做） */
 int auto_plan(const Formula recipes[], int recipe_count,
-              const Item inventory[], int item_count, int target, int out[AUTO_STEPS]) {
-    /* TODO 一味药有多张方子时，找出可行的开炉顺序。 */
+              const Item inventory[], int item_count,
+              int target, int out[AUTO_STEPS]) {
+    (void)recipes; (void)recipe_count; (void)inventory; (void)item_count;
+    (void)target; (void)out;
     return -2;
 }
